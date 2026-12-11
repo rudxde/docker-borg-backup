@@ -104,7 +104,6 @@ async function main() {
             type: 'string',
             // demandOption: true,
         })
-        .implies('backup', 'backupIntervalCron')
         .option('cleanup', {
             type: 'boolean',
             description: 'Run the cleanup job',
@@ -119,12 +118,10 @@ async function main() {
             type: 'string',
             // demandOption: true,
         })
-        .implies('cleanup', 'cleanupIntervalCron')
         .option('cleanupKeep', {
             type: 'string',
             // demandOption: true,
         })
-        .implies('cleanup', 'cleanupKeep')
         .option('restore', {
             type: 'boolean',
             description: 'Restore an backup',
@@ -147,8 +144,11 @@ async function main() {
             type: 'boolean',
             default: false,
         })
-        .implies('restore', 'restoreBackupName')
         .check(args => {
+            if (args.backup && !args.backupIntervalCron) return '--backup requires --backupIntervalCron';
+            if (args.cleanup && !args.cleanupIntervalCron) return '--cleanup requires --cleanupIntervalCron';
+            if (args.cleanup && !args.cleanupKeep) return '--cleanup requires --cleanupKeep';
+            if (args.restore && !args.restoreBackupName) return '--restore requires --restoreBackupName';
             if (args.backup || args.list || args.cleanup || args.restore) return true;
             throw new Error('at least on mode of --backup --list -- cleanup is required!')
         })
